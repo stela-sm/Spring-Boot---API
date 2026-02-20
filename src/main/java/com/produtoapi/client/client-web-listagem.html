@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Produtos</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+
+        .erro {
+            display: none;
+            background-color: #ffe6e6;
+            color: #b30000;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #ff4d4d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background-color: #2d89ef;
+            color: white;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #ddd;
+        }
+
+
+        .total {
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: right;
+            color: #444;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Lista de Produtos</h1>
+
+
+    <div id="mensagemErro" class="erro"></div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Nome</th>
+            <th>Preço (R$)</th>
+        </tr>
+        </thead>
+        <tbody id="tbody">
+        <tr>
+            <td>2</td>
+            <td>Skate Profissional</td>
+            <td>22.00</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p class="total" id ="total">
+
+    </p>
+</div>
+
+<script>
+
+    function mostrarErro(mensagem) {
+      const divErro = document.getElementById("mensagemErro");
+      divErro.textContent = mensagem;
+      divErro.style.display = "block";
+  }
+
+  function listarProdutos() {
+
+      fetch('http://localhost:8080/produtos')
+          .then(response => {
+              if (!response.ok) {
+                  throw new Error(response.statusText);
+              }
+              return response.json();
+          })
+          .then(data => {
+              const tableBody = document.getElementById("tbody");
+              tableBody.innerHTML = ""; // limpa antes de inserir
+
+              let totalProdutos = 0;
+
+              data.forEach(produto => {
+                  const row = tableBody.insertRow();
+
+                  row.insertCell().textContent = produto.id;
+                  row.insertCell().textContent = produto.nome;
+                  row.insertCell().textContent = produto.preco;
+
+                  totalProdutos++;
+              });
+
+              document.getElementById('total').textContent =
+                  "Total de Produtos: " + totalProdutos;
+          })
+          .catch(error => {
+              console.error("Erro ao buscar Produtos:", error);
+              mostrarErro("Erro: " + error.message);
+          });
+  }
+
+  document.addEventListener("DOMContentLoaded", listarProdutos);
+</script>
+
+</body>
+</html>
